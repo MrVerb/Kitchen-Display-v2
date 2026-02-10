@@ -47,23 +47,28 @@ export function DashboardInner({ onLogout, isLoggingOut }: DashboardInnerProps) 
           </div>
         </header>
 
-        {/* Bottom section: Cards -- fills remaining space */}
-        <div className="mt-auto flex min-h-0 flex-1 flex-col gap-3 pt-3">
-          {/* Month calendar takes available top portion */}
-          <div className="min-h-0 shrink overflow-hidden">
-            <MonthCalendarCard />
+        {/* Bottom section: 2-column layout (30% / 70%) */}
+        <div className="mt-auto flex min-h-0 flex-1 gap-3 pt-3" style={{ display: "grid", gridTemplateColumns: "30% 1fr" }}>
+          {/* Left column: Upcoming events (full height) */}
+          <div className="min-h-0 overflow-y-auto rounded-2xl scrollbar-hide">
+            <CalendarCard />
           </div>
 
-          {/* Bottom row of cards -- equal height */}
-          <div className="grid h-[30vh] shrink-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            <div className="overflow-y-auto rounded-2xl scrollbar-hide">
-              <CalendarCard />
+          {/* Right column: Calendar on top, Tasks + Photos below */}
+          <div className="flex min-h-0 flex-col gap-3">
+            {/* Month calendar */}
+            <div className="min-h-0 flex-1 overflow-hidden">
+              <MonthCalendarCard />
             </div>
-            <div className="overflow-y-auto rounded-2xl scrollbar-hide">
-              <TasksCard />
-            </div>
-            <div className="overflow-hidden rounded-2xl">
-              <PhotoCard />
+
+            {/* Tasks and Photos side by side */}
+            <div className="grid h-[25vh] shrink-0 grid-cols-2 gap-3">
+              <div className="overflow-y-auto rounded-2xl scrollbar-hide">
+                <TasksCard />
+              </div>
+              <div className="overflow-hidden rounded-2xl">
+                <PhotoCard />
+              </div>
             </div>
           </div>
         </div>
