@@ -48,47 +48,47 @@ export function CalendarCard() {
   if (error?.message === "UNAUTHENTICATED") return null
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-nest-card p-5 backdrop-blur-xl">
+    <div className="flex flex-col gap-4 rounded-2xl bg-nest-card p-6 backdrop-blur-xl">
       <div className="flex items-center gap-2">
-        <Calendar className="h-5 w-5 text-nest-accent" />
-        <h2 className="text-sm font-medium uppercase tracking-wider text-nest-text-secondary">
+        <Calendar className="h-6 w-6 text-nest-accent" />
+        <h2 className="text-base font-medium uppercase tracking-wider text-nest-text-secondary">
           Upcoming
         </h2>
       </div>
 
       {showLoading ? (
         <div className="flex items-center justify-center py-6">
-          <Loader2 className="h-5 w-5 animate-spin text-nest-text-muted" />
+          <Loader2 className="h-6 w-6 animate-spin text-nest-text-muted" />
         </div>
       ) : !events || events.length === 0 ? (
-        <p className="py-4 text-center text-sm text-nest-text-muted">
+        <p className="py-4 text-center text-base text-nest-text-muted">
           No upcoming events
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           {groupEventsByDay(events).map(({ label, events: dayEvents }) => (
-            <div key={label} className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium uppercase tracking-wider text-nest-text-muted">
+            <div key={label} className="flex flex-col gap-2">
+              <span className="text-sm font-medium uppercase tracking-wider text-nest-text-muted">
                 {label}
               </span>
               {dayEvents.map((event) => (
                 <div
                   key={event.id}
-                  className="flex items-start gap-3 rounded-xl bg-nest-card-inner px-3 py-2.5"
+                  className="flex items-start gap-3 rounded-xl bg-nest-card-inner px-4 py-3"
                 >
                   <div
-                    className={`mt-1 h-2.5 w-2.5 flex-shrink-0 rounded-full ${getEventColor(event.colorId)}`}
+                    className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${getEventColor(event.colorId)}`}
                   />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-medium text-nest-text-primary">
+                    <span className="truncate text-base font-medium text-nest-text-primary">
                       {event.summary}
                     </span>
-                    <span className="text-xs text-nest-text-muted">
+                    <span className="text-sm text-nest-text-muted">
                       {formatEventTime(event)}
                     </span>
                     {event.location && (
-                      <span className="mt-0.5 flex items-center gap-1 text-xs text-nest-text-muted">
-                        <MapPin className="h-3 w-3" />
+                      <span className="mt-0.5 flex items-center gap-1.5 text-sm text-nest-text-muted">
+                        <MapPin className="h-4 w-4" />
                         <span className="truncate">{event.location}</span>
                       </span>
                     )}

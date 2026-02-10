@@ -100,18 +100,18 @@ export function WeatherCard() {
   const WeatherIcon = getWeatherIcon(weather.condition)
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-nest-card px-5 py-4 backdrop-blur-xl">
-      <WeatherIcon className="h-10 w-10 text-nest-accent" />
+    <div className="flex items-center gap-4 rounded-2xl bg-nest-card px-6 py-5 backdrop-blur-xl">
+      <WeatherIcon className="h-12 w-12 text-nest-accent" />
       <div className="flex flex-col">
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-light text-nest-text-primary">
+          <span className="text-4xl font-light text-nest-text-primary">
             {weather.temp}°
           </span>
-          <span className="text-sm text-nest-text-secondary">
+          <span className="text-base text-nest-text-secondary">
             {weather.condition}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-nest-text-muted">
+        <div className="flex items-center gap-3 text-sm text-nest-text-muted">
           <span>H: {weather.high}°</span>
           <span>L: {weather.low}°</span>
           <span className="text-nest-text-secondary">{weather.location}</span>

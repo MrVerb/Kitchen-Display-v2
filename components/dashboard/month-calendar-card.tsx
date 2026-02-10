@@ -1,0 +1,180 @@
+"use client"
+
+import { useCalendarEvents } from "@/hooks/use-google-data"
+import {
+  format,
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  isSameMonth,
+  isToday,
+  parseISO,
+  isSameDay,
+} from "date-fns"
+import { CalendarDays, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { useState } from "react"
+import type { CalendarEvent } from "@/lib/types"
+
+const EVENT_COLORS: Record<string, string> = {
+  "1": "bg-[#7986CB]",
+  "2": "bg-[#33B679]",
+  "3": "bg-[#8E24AA]",
+  "4": "bg-[#E67C73]",
+  "5": "bg-[#F6BF26]",
+  "6": "bg-[#F4511E]",
+  "7": "bg-[#039BE5]",
+  "8": "bg-[#616161]",
+  "9": "bg-[#3F51B5]",
+  "10": "bg-[#0B8043]",
+  "11": "bg-[#D50000]",
+  default: "bg-nest-accent",
+}
+
+function getEventColor(colorId?: string) {
+  return EVENT_COLORS[colorId || "default"] || EVENT_COLORS.default
+}
+
+function getEventsForDay(events: CalendarEvent[], day: Date) {
+  return events.filter((event) => {
+    const dateStr = event.start.dateTime || event.start.date
+    if (!dateStr) return false
+    return isSameDay(parseISO(dateStr), day)
+  })
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+export function MonthCalendarCard() {
+  const { data: events, isLoading } = useCalendarEvents()
+  const [currentMonth, setCurrentMonth] = useState(new Date())
+  const showLoading = isLoading && !events
+
+  const monthStart = startOfMonth(currentMonth)
+  const monthEnd = endOfMonth(currentMonth)
+  const calendarStart = startOfWeek(monthStart)
+  const calendarEnd = endOfWeek(monthEnd)
+  const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd })
+
+  function prevMonth() {
+    setCurrentMonth(
+      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+    )
+  }
+
+  function nextMonth() {
+    setCurrentMonth(
+      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl bg-nest-card p-6 backdrop-blur-xl">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <CalendarDays className="h-6 w-6 text-nest-accent" />
+          <h2 className="text-base font-medium uppercase tracking-wider text-nest-text-secondary">
+            Calendar
+          </h2>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={prevMonth}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-nest-card-inner text-nest-text-secondary transition-colors hover:text-nest-text-primary"
+            aria-label="Previous month"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <span className="min-w-[140px] text-center text-lg font-medium text-nest-text-primary">
+            {format(currentMonth, "MMMM yyyy")}
+          </span>
+          <button
+            onClick={nextMonth}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-nest-card-inner text-nest-text-secondary transition-colors hover:text-nest-text-primary"
+            aria-label="Next month"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+
+      {showLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-6 w-6 animate-spin text-nest-text-muted" />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1">
+          {/* Weekday headers */}
+          <div className="grid grid-cols-7 gap-1">
+            {WEEKDAYS.map((day) => (
+              <div
+                key={day}
+                className="py-2 text-center text-sm font-medium uppercase tracking-wide text-nest-text-muted"
+              >
+                {day}
+              </div>
+            ))}
+          </div>
+
+          {/* Days grid */}
+          <div className="grid grid-cols-7 gap-1">
+            {days.map((day) => {
+              const dayEvents = getEventsForDay(events || [], day)
+              const inMonth = isSameMonth(day, currentMonth)
+              const today = isToday(day)
+
+              return (
+                <div
+                  key={day.toISOString()}
+                  className={`relative flex min-h-[72px] flex-col rounded-xl p-2 transition-colors ${
+                    today
+                      ? "bg-nest-accent/15 ring-1 ring-nest-accent/40"
+                      : inMonth
+                        ? "bg-nest-card-inner"
+                        : "bg-transparent opacity-30"
+                  }`}
+                >
+                  <span
+                    className={`text-sm font-medium ${
+                      today
+                        ? "text-nest-accent"
+                        : inMonth
+                          ? "text-nest-text-primary"
+                          : "text-nest-text-muted"
+                    }`}
+                  >
+                    {format(day, "d")}
+                  </span>
+                  {dayEvents.length > 0 && (
+                    <div className="mt-1 flex flex-col gap-0.5">
+                      {dayEvents.slice(0, 3).map((event) => (
+                        <div
+                          key={event.id}
+                          className="flex items-center gap-1 overflow-hidden"
+                        >
+                          <div
+                            className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${getEventColor(event.colorId)}`}
+                          />
+                          <span className="truncate text-xs text-nest-text-secondary">
+                            {event.summary}
+                          </span>
+                        </div>
+                      ))}
+                      {dayEvents.length > 3 && (
+                        <span className="text-xs text-nest-text-muted">
+                          +{dayEvents.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

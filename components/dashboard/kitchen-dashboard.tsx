@@ -4,6 +4,7 @@ import { useAuthStatus } from "@/hooks/use-google-data"
 import { ClockCard } from "./clock-card"
 import { WeatherCard } from "./weather-card"
 import { CalendarCard } from "./calendar-card"
+import { MonthCalendarCard } from "./month-calendar-card"
 import { TasksCard } from "./tasks-card"
 import { PhotoCard } from "./photo-card"
 import { PhotoBackground } from "./photo-background"
@@ -47,19 +48,25 @@ export function KitchenDashboard() {
             <button
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="rounded-full bg-nest-card p-2.5 text-nest-text-muted backdrop-blur-xl transition-colors hover:text-nest-text-primary"
+              className="rounded-full bg-nest-card p-3 text-nest-text-muted backdrop-blur-xl transition-colors hover:text-nest-text-primary"
               aria-label="Sign out"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-5 w-5" />
             </button>
           </div>
         </header>
 
         {/* Bottom section: Cards */}
-        <div className="mt-auto grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <CalendarCard />
-          <TasksCard />
-          <PhotoCard />
+        <div className="mt-auto flex flex-col gap-4">
+          {/* Full width month calendar */}
+          <MonthCalendarCard />
+
+          {/* Smaller cards row */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <CalendarCard />
+            <TasksCard />
+            <PhotoCard />
+          </div>
         </div>
       </main>
     </div>

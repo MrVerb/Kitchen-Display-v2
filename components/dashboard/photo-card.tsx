@@ -61,11 +61,11 @@ export function PhotoCard() {
   const currentPhoto = photos[currentIndex]
 
   return (
-    <div className="flex flex-col gap-3 overflow-hidden rounded-2xl bg-nest-card backdrop-blur-xl">
-      <div className="flex items-center justify-between px-5 pt-5">
+    <div className="flex flex-col gap-4 overflow-hidden rounded-2xl bg-nest-card backdrop-blur-xl">
+      <div className="flex items-center justify-between px-6 pt-6">
         <div className="flex items-center gap-2">
-          <ImageIcon className="h-5 w-5 text-nest-accent" />
-          <h2 className="text-sm font-medium uppercase tracking-wider text-nest-text-secondary">
+          <ImageIcon className="h-6 w-6 text-nest-accent" />
+          <h2 className="text-base font-medium uppercase tracking-wider text-nest-text-secondary">
             Photos
           </h2>
         </div>
@@ -111,18 +111,18 @@ export function PhotoCard() {
           <Loader2 className="h-5 w-5 animate-spin text-nest-text-muted" />
         </div>
       ) : pickerPending ? (
-        <div className="flex flex-col items-center gap-2 px-5 pb-5 pt-4">
-          <Loader2 className="h-5 w-5 animate-spin text-nest-accent" />
-          <p className="text-center text-sm text-nest-text-secondary">
+        <div className="flex flex-col items-center gap-2 px-6 pb-6 pt-4">
+          <Loader2 className="h-6 w-6 animate-spin text-nest-accent" />
+          <p className="text-center text-base text-nest-text-secondary">
             Waiting for photo selection...
           </p>
-          <p className="text-center text-xs text-nest-text-muted">
+          <p className="text-center text-sm text-nest-text-muted">
             Complete your selection in the Google Photos tab
           </p>
         </div>
       ) : needsPicker || photos.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 px-5 pb-5 pt-4">
-          <p className="text-center text-sm text-nest-text-secondary">
+        <div className="flex flex-col items-center gap-3 px-6 pb-6 pt-4">
+          <p className="text-center text-base text-nest-text-secondary">
             Select photos from your Google Photos library to display here
           </p>
           <button
