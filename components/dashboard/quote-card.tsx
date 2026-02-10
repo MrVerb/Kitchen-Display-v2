@@ -36,10 +36,10 @@ export function QuoteCard() {
         </div>
       ) : quote ? (
         <div className="flex flex-1 flex-col justify-center">
-          <blockquote className="text-lg font-light italic leading-relaxed text-nest-text-primary">
+          <blockquote className="text-2xl font-light italic leading-relaxed text-nest-text-primary lg:text-3xl">
             {`"${quote.text}"`}
           </blockquote>
-          <p className="mt-3 text-sm font-medium text-nest-text-secondary">
+          <p className="mt-4 text-base font-medium text-nest-text-secondary">
             {"-- "}
             {quote.author}
           </p>
