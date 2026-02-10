@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useCallback } from "react"
+import { createPortal } from "react-dom"
 
 import { useCalendarEvents } from "@/hooks/use-google-data"
 import {
@@ -324,14 +325,16 @@ export function MonthCalendarCard() {
         </div>
       )}
 
-      {/* Day events modal */}
-      {selectedDay && (
-        <DayEventsModal
-          day={selectedDay}
-          events={getEventsForDay(events || [], selectedDay)}
-          onClose={() => setSelectedDay(null)}
-        />
-      )}
+      {/* Day events modal — portaled to body so it centers on the full viewport */}
+      {selectedDay &&
+        createPortal(
+          <DayEventsModal
+            day={selectedDay}
+            events={getEventsForDay(events || [], selectedDay)}
+            onClose={() => setSelectedDay(null)}
+          />,
+          document.body
+        )}
     </div>
   )
 }
