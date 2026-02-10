@@ -78,8 +78,8 @@ export function PhotoCard() {
   const displayPhoto = photos[displayIndex]
 
   return (
-    <div className="flex flex-col gap-4 overflow-hidden rounded-2xl bg-nest-card backdrop-blur-xl">
-      <div className="flex items-center justify-between px-6 pt-6">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-nest-card backdrop-blur-xl">
+      <div className="flex shrink-0 items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-2">
           <ImageIcon className="h-6 w-6 text-nest-accent" />
           <h2 className="text-base font-medium uppercase tracking-wider text-nest-text-secondary">
@@ -156,28 +156,21 @@ export function PhotoCard() {
           </button>
         </div>
       ) : displayPhoto ? (
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div className="relative min-h-0 flex-1 overflow-hidden">
+        <>
+          <div className="relative min-h-0 flex-1">
+            {/* Current photo */}
             <img
               src={displayPhoto.baseUrl || "/placeholder.svg"}
               alt={displayPhoto.filename || "Photo"}
               className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[600ms] ease-in-out"
               style={{ opacity: fadeIn ? 1 : 0 }}
             />
+            {/* Gradient overlay */}
+            <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/50 to-transparent" />
           </div>
-          {displayPhoto.mediaMetadata?.creationTime && (
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
-              <p className="text-xs text-white/80">
-                {format(
-                  parseISO(displayPhoto.mediaMetadata.creationTime),
-                  "MMMM d, yyyy"
-                )}
-              </p>
-            </div>
-          )}
           {/* Dot indicators */}
           {photos.length > 1 && (
-            <div className="flex shrink-0 items-center justify-center gap-1.5 pb-3 pt-2">
+            <div className="flex shrink-0 items-center justify-center gap-1.5 py-2">
               {photos.slice(0, 10).map((photo, idx) => (
                 <button
                   key={photo.id}
@@ -192,7 +185,7 @@ export function PhotoCard() {
               ))}
             </div>
           )}
-        </div>
+        </>
       ) : null}
     </div>
   )
