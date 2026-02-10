@@ -54,15 +54,15 @@ export function DashboardInner({ onLogout, isLoggingOut }: DashboardInnerProps) 
             <CalendarCard />
           </div>
 
-          {/* Right column: Calendar on top, Tasks + Photos below */}
-          <div className="flex min-h-0 flex-col gap-3">
+          {/* Right column: Calendar on top, Tasks + Photos below -- equal height rows */}
+          <div className="grid min-h-0 grid-rows-2 gap-3">
             {/* Month calendar */}
-            <div className="min-h-0 flex-1 overflow-hidden">
+            <div className="min-h-0 overflow-hidden">
               <MonthCalendarCard />
             </div>
 
             {/* Tasks and Photos side by side */}
-            <div className="grid h-[25vh] shrink-0 grid-cols-2 gap-3">
+            <div className="grid min-h-0 grid-cols-2 gap-3">
               <div className="overflow-y-auto rounded-2xl scrollbar-hide">
                 <TasksCard />
               </div>
