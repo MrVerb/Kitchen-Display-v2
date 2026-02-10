@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useGooglePhotos } from "@/hooks/use-google-data"
+import { useSettings } from "@/contexts/settings-context"
 
 export function PhotoBackground() {
+  const { backgroundMode, themeMode } = useSettings()
   const { data } = useGooglePhotos()
   const photos = data?.photos || []
 
@@ -12,6 +14,36 @@ export function PhotoBackground() {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
   const [nextSrc, setNextSrc] = useState<string | null>(null)
 
+  // Landscape mode state
+  const [landscapeUrl, setLandscapeUrl] = useState<string | null>(null)
+
+  // Fetch landscape image based on time of day
+  useEffect(() => {
+    if (backgroundMode !== "landscape") return
+
+    async function fetchLandscape() {
+      try {
+        const res = await fetch("/api/background")
+        const data = await res.json()
+        if (data.url) {
+          // Preload the image
+          const img = new window.Image()
+          img.crossOrigin = "anonymous"
+          img.onload = () => setLandscapeUrl(data.url)
+          img.src = data.url
+        }
+      } catch {
+        // Silently fail, fallback gradient will show
+      }
+    }
+
+    fetchLandscape()
+    // Refresh landscape every 30 minutes
+    const interval = setInterval(fetchLandscape, 30 * 60 * 1000)
+    return () => clearInterval(interval)
+  }, [backgroundMode])
+
+  // Photos mode: advance slideshow
   const advancePhoto = useCallback(() => {
     if (photos.length === 0) return
     setIsTransitioning(true)
@@ -20,10 +52,9 @@ export function PhotoBackground() {
     setCurrentIndex(nextIndex)
   }, [photos, currentIndex])
 
-  // Preload next image and transition
   useEffect(() => {
-    if (!nextSrc) return
-    const img = new Image()
+    if (backgroundMode !== "photos" || !nextSrc) return
+    const img = new window.Image()
     img.crossOrigin = "anonymous"
     img.onload = () => {
       setTimeout(() => {
@@ -33,42 +64,50 @@ export function PhotoBackground() {
       }, 500)
     }
     img.src = nextSrc
-  }, [nextSrc])
+  }, [nextSrc, backgroundMode])
 
-  // Set initial photo
   useEffect(() => {
+    if (backgroundMode !== "photos") return
     if (photos.length > 0 && !loadedSrc) {
       setLoadedSrc(photos[0].baseUrl)
     }
-  }, [photos, loadedSrc])
+  }, [photos, loadedSrc, backgroundMode])
 
-  // Auto-advance every 30 seconds
   useEffect(() => {
-    if (photos.length <= 1) return
+    if (backgroundMode !== "photos" || photos.length <= 1) return
     const interval = setInterval(advancePhoto, 30000)
     return () => clearInterval(interval)
-  }, [photos.length, advancePhoto])
+  }, [photos.length, advancePhoto, backgroundMode])
+
+  const overlayClass =
+    themeMode === "light"
+      ? "bg-gradient-to-t from-white/50 via-white/20 to-white/30"
+      : "bg-gradient-to-t from-black/70 via-black/30 to-black/40"
+
+  const fallbackGradient =
+    themeMode === "light"
+      ? "bg-gradient-to-br from-[#e8eaf6] via-[#bbdefb] to-[#b3e5fc]"
+      : "bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]"
+
+  const activeSrc = backgroundMode === "photos" ? loadedSrc : landscapeUrl
 
   return (
     <div className="fixed inset-0 -z-10">
-      {/* Current photo */}
-      {loadedSrc && (
+      {activeSrc && (
         <div
           className="absolute inset-0 bg-cover bg-center transition-opacity duration-[2000ms]"
           style={{
-            backgroundImage: `url(${loadedSrc})`,
-            opacity: isTransitioning ? 0.6 : 1,
+            backgroundImage: `url(${activeSrc})`,
+            opacity: backgroundMode === "photos" && isTransitioning ? 0.6 : 1,
           }}
         />
       )}
 
-      {/* Fallback gradient when no photos */}
-      {!loadedSrc && (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]" />
+      {!activeSrc && (
+        <div className={`absolute inset-0 ${fallbackGradient}`} />
       )}
 
-      {/* Overlay for readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/40" />
+      <div className={`absolute inset-0 ${overlayClass}`} />
     </div>
   )
 }

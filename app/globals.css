@@ -56,6 +56,29 @@
   }
 }
 
+  /* Light mode overrides */
+  .light-mode {
+    --background: 210 20% 96%;
+    --foreground: 220 20% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 15%;
+    --primary: 210 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 210 15% 90%;
+    --muted-foreground: 220 10% 45%;
+    --border: 210 15% 85%;
+    --input: 210 15% 85%;
+
+    --nest-card: rgba(255, 255, 255, 0.75);
+    --nest-card-inner: rgba(0, 0, 0, 0.04);
+    --nest-accent: #1a73e8;
+    --nest-accent-secondary: #1e8e3e;
+    --nest-text-primary: rgba(0, 0, 0, 0.87);
+    --nest-text-secondary: rgba(0, 0, 0, 0.6);
+    --nest-text-muted: rgba(0, 0, 0, 0.38);
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
