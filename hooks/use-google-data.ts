@@ -42,8 +42,12 @@ export function useGoogleTasks() {
 }
 
 export function useGooglePhotos() {
-  return useSWR<GooglePhoto[]>("/api/photos", fetcher, {
-    refreshInterval: 300000, // Refresh every 5 minutes
+  return useSWR<{
+    photos: GooglePhoto[]
+    needsPicker?: boolean
+    pickerPending?: boolean
+  }>("/api/photos", fetcher, {
+    refreshInterval: 30000, // Poll every 30 seconds (for picker pending state)
     revalidateOnFocus: false,
   })
 }

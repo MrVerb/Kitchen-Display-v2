@@ -1,60 +1,83 @@
 import { NextRequest, NextResponse } from "next/server"
+import type { GooglePhoto } from "@/lib/types"
 
 export async function GET(request: NextRequest) {
   const accessToken = (await request.cookies).get("google_access_token")?.value
+  const sessionId = (await request.cookies).get("photos_picker_session")?.value
 
   if (!accessToken) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
   }
 
+  if (!sessionId) {
+    return NextResponse.json({ photos: [], needsPicker: true })
+  }
+
   try {
-    // Get recent photos from Google Photos
-    const res = await fetch(
-      "https://photoslibrary.googleapis.com/v1/mediaItems:search",
+    // Check if session is ready
+    const sessionRes = await fetch(
+      `https://photospicker.googleapis.com/v1/sessions/${sessionId}`,
       {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          pageSize: 30,
-          filters: {
-            mediaTypeFilter: {
-              mediaTypes: ["PHOTO"],
-            },
-          },
-        }),
+        headers: { Authorization: `Bearer ${accessToken}` },
       }
     )
 
-    if (!res.ok) {
-      if (res.status === 401) {
+    if (!sessionRes.ok) {
+      if (sessionRes.status === 401) {
         return NextResponse.json({ error: "Token expired" }, { status: 401 })
       }
-      throw new Error(`Photos API error: ${res.status}`)
+      // Session may have expired or been deleted
+      const response = NextResponse.json({ photos: [], needsPicker: true })
+      response.cookies.delete("photos_picker_session")
+      return response
     }
 
-    const data = await res.json()
-    const photos = (data.mediaItems || []).map(
+    const session = await sessionRes.json()
+
+    if (!session.mediaItemsSet) {
+      return NextResponse.json({ photos: [], pickerPending: true })
+    }
+
+    // Fetch picked media items
+    const mediaRes = await fetch(
+      `https://photospicker.googleapis.com/v1/mediaItems?sessionId=${sessionId}&pageSize=50`,
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }
+    )
+
+    if (!mediaRes.ok) {
+      throw new Error(`Media items fetch failed: ${mediaRes.status}`)
+    }
+
+    const mediaData = await mediaRes.json()
+    const photos: GooglePhoto[] = (mediaData.mediaItems || []).map(
       (item: {
         id: string
-        baseUrl: string
-        filename: string
-        mimeType: string
-        mediaMetadata: { creationTime: string; width: string; height: string }
+        type: string
+        mediaFile: {
+          baseUrl: string
+          mimeType: string
+          filename: string
+          mediaFileMetadata?: {
+            photo?: Record<string, unknown>
+            video?: Record<string, unknown>
+          }
+        }
       }) => ({
         id: item.id,
-        baseUrl: `${item.baseUrl}=w1920-h1080`,
-        filename: item.filename,
-        mimeType: item.mimeType,
-        mediaMetadata: item.mediaMetadata,
+        baseUrl: `${item.mediaFile.baseUrl}=w1920-h1080`,
+        filename: item.mediaFile.filename,
+        mimeType: item.mediaFile.mimeType,
       })
     )
 
-    return NextResponse.json(photos)
+    return NextResponse.json({ photos, needsPicker: false })
   } catch (error) {
     console.error("Photos fetch error:", error)
-    return NextResponse.json({ error: "Failed to fetch photos" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Failed to fetch photos" },
+      { status: 500 }
+    )
   }
 }

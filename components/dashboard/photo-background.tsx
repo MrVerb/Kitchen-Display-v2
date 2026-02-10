@@ -4,14 +4,16 @@ import { useState, useEffect, useCallback } from "react"
 import { useGooglePhotos } from "@/hooks/use-google-data"
 
 export function PhotoBackground() {
-  const { data: photos } = useGooglePhotos()
+  const { data } = useGooglePhotos()
+  const photos = data?.photos || []
+
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
   const [nextSrc, setNextSrc] = useState<string | null>(null)
 
   const advancePhoto = useCallback(() => {
-    if (!photos || photos.length === 0) return
+    if (photos.length === 0) return
     setIsTransitioning(true)
     const nextIndex = (currentIndex + 1) % photos.length
     setNextSrc(photos[nextIndex].baseUrl)
@@ -35,17 +37,17 @@ export function PhotoBackground() {
 
   // Set initial photo
   useEffect(() => {
-    if (photos && photos.length > 0 && !loadedSrc) {
+    if (photos.length > 0 && !loadedSrc) {
       setLoadedSrc(photos[0].baseUrl)
     }
   }, [photos, loadedSrc])
 
   // Auto-advance every 30 seconds
   useEffect(() => {
-    if (!photos || photos.length <= 1) return
+    if (photos.length <= 1) return
     const interval = setInterval(advancePhoto, 30000)
     return () => clearInterval(interval)
-  }, [photos, advancePhoto])
+  }, [photos.length, advancePhoto])
 
   return (
     <div className="fixed inset-0 -z-10">

@@ -1,0 +1,56 @@
+import { NextRequest, NextResponse } from "next/server"
+
+// Create a new Picker session
+export async function POST(request: NextRequest) {
+  const accessToken = (await request.cookies).get("google_access_token")?.value
+
+  if (!accessToken) {
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
+  }
+
+  try {
+    const res = await fetch(
+      "https://photospicker.googleapis.com/v1/sessions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+      }
+    )
+
+    if (!res.ok) {
+      if (res.status === 401) {
+        return NextResponse.json({ error: "Token expired" }, { status: 401 })
+      }
+      throw new Error(`Picker session creation failed: ${res.status}`)
+    }
+
+    const session = await res.json()
+
+    // Store the session ID in a cookie
+    const response = NextResponse.json({
+      id: session.id,
+      pickerUri: session.pickerUri,
+      expireTime: session.expireTime,
+    })
+
+    response.cookies.set("photos_picker_session", session.id, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60, // 1 hour
+      path: "/",
+    })
+
+    return response
+  } catch (error) {
+    console.error("Picker session error:", error)
+    return NextResponse.json(
+      { error: "Failed to create picker session" },
+      { status: 500 }
+    )
+  }
+}
