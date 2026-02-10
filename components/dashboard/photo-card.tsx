@@ -60,6 +60,23 @@ export function PhotoCard() {
 
   const currentPhoto = photos[currentIndex]
 
+  // Crossfade state: keep track of two layers
+  const [displayIndex, setDisplayIndex] = useState(0)
+  const [fadeIn, setFadeIn] = useState(true)
+
+  useEffect(() => {
+    if (currentIndex === displayIndex) return
+    // Start fade out, then swap after transition
+    setFadeIn(false)
+    const timer = setTimeout(() => {
+      setDisplayIndex(currentIndex)
+      setFadeIn(true)
+    }, 600) // match CSS duration
+    return () => clearTimeout(timer)
+  }, [currentIndex, displayIndex])
+
+  const displayPhoto = photos[displayIndex]
+
   return (
     <div className="flex flex-col gap-4 overflow-hidden rounded-2xl bg-nest-card backdrop-blur-xl">
       <div className="flex items-center justify-between px-6 pt-6">
@@ -138,21 +155,21 @@ export function PhotoCard() {
             Choose Photos
           </button>
         </div>
-      ) : currentPhoto ? (
-        <div className="relative">
-          <div className="aspect-video w-full overflow-hidden">
+      ) : displayPhoto ? (
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="relative min-h-0 flex-1 overflow-hidden">
             <img
-              src={currentPhoto.baseUrl || "/placeholder.svg"}
-              alt={currentPhoto.filename || "Photo"}
-              className="h-full w-full object-cover transition-opacity duration-1000"
-              key={currentPhoto.id}
+              src={displayPhoto.baseUrl || "/placeholder.svg"}
+              alt={displayPhoto.filename || "Photo"}
+              className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[600ms] ease-in-out"
+              style={{ opacity: fadeIn ? 1 : 0 }}
             />
           </div>
-          {currentPhoto.mediaMetadata?.creationTime && (
+          {displayPhoto.mediaMetadata?.creationTime && (
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
               <p className="text-xs text-white/80">
                 {format(
-                  parseISO(currentPhoto.mediaMetadata.creationTime),
+                  parseISO(displayPhoto.mediaMetadata.creationTime),
                   "MMMM d, yyyy"
                 )}
               </p>
@@ -160,12 +177,12 @@ export function PhotoCard() {
           )}
           {/* Dot indicators */}
           {photos.length > 1 && (
-            <div className="flex items-center justify-center gap-1.5 pb-3 pt-2">
+            <div className="flex shrink-0 items-center justify-center gap-1.5 pb-3 pt-2">
               {photos.slice(0, 10).map((photo, idx) => (
                 <button
                   key={photo.id}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`h-1.5 rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === currentIndex
                       ? "w-4 bg-nest-accent"
                       : "w-1.5 bg-nest-text-muted/40"
