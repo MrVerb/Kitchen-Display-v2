@@ -51,26 +51,42 @@ export async function GET(request: NextRequest) {
     }
 
     const mediaData = await mediaRes.json()
+    console.log("[v0] Raw media items response:", JSON.stringify(mediaData).substring(0, 2000))
+
     const photos: GooglePhoto[] = (mediaData.mediaItems || []).map(
       (item: {
         id: string
         type: string
-        mediaFile: {
+        mediaFile?: {
           baseUrl: string
           mimeType: string
           filename: string
-          mediaFileMetadata?: {
-            photo?: Record<string, unknown>
-            video?: Record<string, unknown>
-          }
         }
-      }) => ({
-        id: item.id,
-        baseUrl: `${item.mediaFile.baseUrl}=w1920-h1080`,
-        filename: item.mediaFile.filename,
-        mimeType: item.mediaFile.mimeType,
-      })
+        // Picker API may return different structure
+        baseUrl?: string
+        mimeType?: string
+        filename?: string
+      }) => {
+        // Handle both possible response structures
+        const rawUrl = item.mediaFile?.baseUrl || item.baseUrl || ""
+        // Only append size params if the URL doesn't already have them
+        const baseUrl = rawUrl.includes("=")
+          ? rawUrl
+          : `${rawUrl}=w1920-h1080`
+
+        // Proxy through our own API to avoid CORS issues
+        const proxiedUrl = `/api/photos/proxy?url=${encodeURIComponent(baseUrl)}`
+
+        return {
+          id: item.id,
+          baseUrl: proxiedUrl,
+          filename: item.mediaFile?.filename || item.filename || "",
+          mimeType: item.mediaFile?.mimeType || item.mimeType || "image/jpeg",
+        }
+      }
     )
+
+    console.log("[v0] Processed photos:", JSON.stringify(photos.map(p => ({ id: p.id, baseUrl: p.baseUrl.substring(0, 100) }))))
 
     return NextResponse.json({ photos, needsPicker: false })
   } catch (error) {
