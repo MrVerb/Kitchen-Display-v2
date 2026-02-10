@@ -51,7 +51,6 @@ export async function GET(request: NextRequest) {
     }
 
     const mediaData = await mediaRes.json()
-    console.log("[v0] Raw media items response:", JSON.stringify(mediaData).substring(0, 2000))
 
     const photos: GooglePhoto[] = (mediaData.mediaItems || []).map(
       (item: {
@@ -85,8 +84,6 @@ export async function GET(request: NextRequest) {
         }
       }
     )
-
-    console.log("[v0] Processed photos:", JSON.stringify(photos.map(p => ({ id: p.id, baseUrl: p.baseUrl.substring(0, 100) }))))
 
     return NextResponse.json({ photos, needsPicker: false })
   } catch (error) {

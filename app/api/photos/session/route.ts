@@ -23,7 +23,6 @@ export async function POST(request: NextRequest) {
 
     if (!res.ok) {
       const errBody = await res.text()
-      console.log("[v0] Picker session error status:", res.status, "body:", errBody)
       if (res.status === 401) {
         return NextResponse.json({ error: "Token expired" }, { status: 401 })
       }
@@ -40,7 +39,6 @@ export async function POST(request: NextRequest) {
     }
 
     const session = await res.json()
-    console.log("[v0] Picker session created:", JSON.stringify(session))
 
     // Store the session ID in a cookie
     const response = NextResponse.json({
