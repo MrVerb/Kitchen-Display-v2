@@ -1,5 +1,7 @@
 "use client"
 
+import React from "react"
+
 import { useCalendarEvents } from "@/hooks/use-google-data"
 import {
   format,
@@ -32,8 +34,21 @@ const EVENT_COLORS: Record<string, string> = {
   default: "bg-nest-accent",
 }
 
-function getEventColor(colorId?: string) {
-  return EVENT_COLORS[colorId || "default"] || EVENT_COLORS.default
+function getEventColor(event: CalendarEvent) {
+  if (event.colorId && EVENT_COLORS[event.colorId]) {
+    return EVENT_COLORS[event.colorId]
+  }
+  if (event.calendarColor) {
+    return ""
+  }
+  return EVENT_COLORS.default
+}
+
+function getEventColorStyle(event: CalendarEvent): React.CSSProperties | undefined {
+  if (!event.colorId && event.calendarColor) {
+    return { backgroundColor: event.calendarColor }
+  }
+  return undefined
 }
 
 function getEventsForDay(events: CalendarEvent[], day: Date) {
@@ -155,7 +170,8 @@ export function MonthCalendarCard() {
                           className="flex items-center gap-1 overflow-hidden"
                         >
                           <div
-                            className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${getEventColor(event.colorId)}`}
+                            className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${getEventColor(event)}`}
+                            style={getEventColorStyle(event)}
                           />
                           <span className="truncate text-xs text-nest-text-secondary">
                             {event.summary}

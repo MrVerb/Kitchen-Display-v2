@@ -12,6 +12,9 @@ export interface CalendarEvent {
   }
   location?: string
   colorId?: string
+  calendarId?: string
+  calendarName?: string
+  calendarColor?: string
 }
 
 export interface GoogleTask {

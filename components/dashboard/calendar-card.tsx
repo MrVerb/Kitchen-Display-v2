@@ -1,5 +1,7 @@
 "use client"
 
+import React from "react"
+
 import { useCalendarEvents } from "@/hooks/use-google-data"
 import { format, isToday, isTomorrow, parseISO } from "date-fns"
 import { Calendar, MapPin, Loader2 } from "lucide-react"
@@ -20,8 +22,22 @@ const EVENT_COLORS: Record<string, string> = {
   default: "bg-nest-accent",
 }
 
-function getEventColor(colorId?: string) {
-  return EVENT_COLORS[colorId || "default"] || EVENT_COLORS.default
+function getEventColor(event: CalendarEvent) {
+  if (event.colorId && EVENT_COLORS[event.colorId]) {
+    return EVENT_COLORS[event.colorId]
+  }
+  // Use the subscribed calendar's own color if available
+  if (event.calendarColor) {
+    return "" // handled via inline style
+  }
+  return EVENT_COLORS.default
+}
+
+function getEventColorStyle(event: CalendarEvent): React.CSSProperties | undefined {
+  if (!event.colorId && event.calendarColor) {
+    return { backgroundColor: event.calendarColor }
+  }
+  return undefined
 }
 
 function formatEventTime(event: CalendarEvent) {
@@ -77,7 +93,8 @@ export function CalendarCard() {
                   className="flex items-start gap-3 rounded-xl bg-nest-card-inner px-4 py-3"
                 >
                   <div
-                    className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${getEventColor(event.colorId)}`}
+                    className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${getEventColor(event)}`}
+                    style={getEventColorStyle(event)}
                   />
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-base font-medium text-nest-text-primary">
