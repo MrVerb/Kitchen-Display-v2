@@ -1,7 +1,19 @@
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!
-const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!
+function getCredentials() {
+  const clientId = process.env.GOOGLE_CLIENT_ID
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET
+
+  if (!clientId || !clientSecret) {
+    throw new Error(
+      "Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET environment variables"
+    )
+  }
+
+  return { clientId, clientSecret }
+}
 
 export function getGoogleAuthUrl(redirectUri: string) {
+  const { clientId } = getCredentials()
+
   const scopes = [
     "https://www.googleapis.com/auth/calendar.readonly",
     "https://www.googleapis.com/auth/tasks.readonly",
@@ -9,7 +21,7 @@ export function getGoogleAuthUrl(redirectUri: string) {
   ]
 
   const params = new URLSearchParams({
-    client_id: GOOGLE_CLIENT_ID,
+    client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
     scope: scopes.join(" "),
@@ -21,13 +33,15 @@ export function getGoogleAuthUrl(redirectUri: string) {
 }
 
 export async function exchangeCodeForTokens(code: string, redirectUri: string) {
+  const { clientId, clientSecret } = getCredentials()
+
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       code,
-      client_id: GOOGLE_CLIENT_ID,
-      client_secret: GOOGLE_CLIENT_SECRET,
+      client_id: clientId,
+      client_secret: clientSecret,
       redirect_uri: redirectUri,
       grant_type: "authorization_code",
     }),
@@ -42,13 +56,15 @@ export async function exchangeCodeForTokens(code: string, redirectUri: string) {
 }
 
 export async function refreshAccessToken(refreshToken: string) {
+  const { clientId, clientSecret } = getCredentials()
+
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       refresh_token: refreshToken,
-      client_id: GOOGLE_CLIENT_ID,
-      client_secret: GOOGLE_CLIENT_SECRET,
+      client_id: clientId,
+      client_secret: clientSecret,
       grant_type: "refresh_token",
     }),
   })
