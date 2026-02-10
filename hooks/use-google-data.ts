@@ -55,6 +55,7 @@ export function useAuthStatus() {
       ...silentRefreshOptions,
       refreshInterval: 300000,
       dedupingInterval: 60000,
+      compare: (a, b) => JSON.stringify(a) === JSON.stringify(b),
     }
   )
 }
@@ -80,6 +81,7 @@ export function useGooglePhotos() {
     pickerPending?: boolean
   }>("/api/photos", fetcher, {
     ...silentRefreshOptions,
-    refreshInterval: 30000,
+    refreshInterval: 300000, // 5 min – photo list rarely changes
+    compare: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
 }

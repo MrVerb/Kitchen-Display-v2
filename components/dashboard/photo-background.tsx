@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useGooglePhotos } from "@/hooks/use-google-data"
 import { useSettings } from "@/contexts/settings-context"
 
@@ -17,6 +17,10 @@ export function PhotoBackground() {
   // Landscape mode state
   const [landscapeUrl, setLandscapeUrl] = useState<string | null>(null)
   const [currentHour, setCurrentHour] = useState(() => new Date().getHours())
+
+  // Use refs to avoid recreating the advancePhoto callback on every render
+  const photosRef = useRef(photos)
+  photosRef.current = photos
 
   // Track the current hour so we re-fetch only when time-of-day changes
   useEffect(() => {
@@ -52,14 +56,17 @@ export function PhotoBackground() {
     fetchLandscape()
   }, [backgroundMode, currentHour])
 
-  // Photos mode: advance slideshow
+  // Photos mode: advance slideshow — stable callback that reads from refs
   const advancePhoto = useCallback(() => {
-    if (photos.length === 0) return
-    setIsTransitioning(true)
-    const nextIndex = (currentIndex + 1) % photos.length
-    setNextSrc(photos[nextIndex].baseUrl)
-    setCurrentIndex(nextIndex)
-  }, [photos, currentIndex])
+    const currentPhotos = photosRef.current
+    if (currentPhotos.length === 0) return
+    setCurrentIndex((prev) => {
+      const nextIndex = (prev + 1) % currentPhotos.length
+      setIsTransitioning(true)
+      setNextSrc(currentPhotos[nextIndex].baseUrl)
+      return nextIndex
+    })
+  }, [])
 
   useEffect(() => {
     if (backgroundMode !== "photos" || !nextSrc) return
