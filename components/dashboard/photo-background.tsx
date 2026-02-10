@@ -16,14 +16,28 @@ export function PhotoBackground() {
 
   // Landscape mode state
   const [landscapeUrl, setLandscapeUrl] = useState<string | null>(null)
+  const [currentHour, setCurrentHour] = useState(() => new Date().getHours())
 
-  // Fetch landscape image based on time of day
+  // Track the current hour so we re-fetch only when time-of-day changes
+  useEffect(() => {
+    if (backgroundMode !== "landscape") return
+    const interval = setInterval(() => {
+      const hour = new Date().getHours()
+      setCurrentHour((prev) => {
+        if (prev !== hour) return hour
+        return prev
+      })
+    }, 60000) // Check every minute
+    return () => clearInterval(interval)
+  }, [backgroundMode])
+
+  // Fetch landscape image when the hour changes (or on first mount)
   useEffect(() => {
     if (backgroundMode !== "landscape") return
 
     async function fetchLandscape() {
       try {
-        const res = await fetch("/api/background")
+        const res = await fetch(`/api/background?hour=${currentHour}`)
         const data = await res.json()
         if (data.url) {
           const img = new window.Image()
@@ -36,10 +50,7 @@ export function PhotoBackground() {
     }
 
     fetchLandscape()
-    // Refresh landscape every 30 minutes
-    const interval = setInterval(fetchLandscape, 30 * 60 * 1000)
-    return () => clearInterval(interval)
-  }, [backgroundMode])
+  }, [backgroundMode, currentHour])
 
   // Photos mode: advance slideshow
   const advancePhoto = useCallback(() => {

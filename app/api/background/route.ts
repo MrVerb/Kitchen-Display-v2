@@ -40,17 +40,21 @@ function getTimeOfDay(hour: number): string {
   return "night"
 }
 
-export async function GET() {
-  const now = new Date()
-  const hour = now.getHours()
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
+  const hourParam = searchParams.get("hour")
+  const hour = hourParam !== null ? Number.parseInt(hourParam, 10) : new Date().getHours()
   const timeOfDay = getTimeOfDay(hour)
   const images = LANDSCAPE_IMAGES[timeOfDay]
 
-  // Pick a random image for variety
-  const url = images[Math.floor(Math.random() * images.length)]
+  // Deterministic pick: use the hour to select an image so the same
+  // time of day always returns the same image (no slideshow effect)
+  const index = hour % images.length
+  const url = images[index]
 
   return NextResponse.json({
     url,
     timeOfDay,
+    hour,
   })
 }
