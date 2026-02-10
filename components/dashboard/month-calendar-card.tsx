@@ -120,9 +120,9 @@ export function MonthCalendarCard() {
           <Loader2 className="h-6 w-6 animate-spin text-nest-text-muted" />
         </div>
       ) : (
-        <div className="flex flex-col gap-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-1">
           {/* Weekday headers */}
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid shrink-0 grid-cols-7 gap-1">
             {WEEKDAYS.map((day) => (
               <div
                 key={day}
@@ -133,8 +133,11 @@ export function MonthCalendarCard() {
             ))}
           </div>
 
-          {/* Days grid */}
-          <div className="grid grid-cols-7 gap-1">
+          {/* Days grid -- fills remaining height equally across rows */}
+          <div
+            className="grid min-h-0 flex-1 grid-cols-7 gap-1"
+            style={{ gridTemplateRows: `repeat(${Math.ceil(days.length / 7)}, 1fr)` }}
+          >
             {days.map((day) => {
               const dayEvents = getEventsForDay(events || [], day)
               const inMonth = isSameMonth(day, currentMonth)
