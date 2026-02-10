@@ -6,7 +6,7 @@ import { WeatherCard } from "./weather-card"
 import { CalendarCard } from "./calendar-card"
 import { MonthCalendarCard } from "./month-calendar-card"
 import { TasksCard } from "./tasks-card"
-import { PhotoCard } from "./photo-card"
+import { QuoteCard } from "./quote-card"
 import { PhotoBackground } from "./photo-background"
 import { SettingsPanel } from "./settings-panel"
 import { LogOut, Settings } from "lucide-react"
@@ -61,13 +61,13 @@ export function DashboardInner({ onLogout, isLoggingOut }: DashboardInnerProps) 
               <MonthCalendarCard />
             </div>
 
-            {/* Tasks and Photos side by side */}
+            {/* Tasks and Quote side by side */}
             <div className="grid min-h-0 grid-cols-2 gap-3">
               <div className="overflow-y-auto rounded-2xl scrollbar-hide">
                 <TasksCard />
               </div>
               <div className="overflow-hidden rounded-2xl">
-                <PhotoCard />
+                <QuoteCard />
               </div>
             </div>
           </div>
