@@ -22,7 +22,31 @@ export async function GET(request: NextRequest) {
     const redirectUri = `${origin}/api/auth/callback`
     const tokens = await exchangeCodeForTokens(code, redirectUri)
 
+    // Fetch user profile to get their name
+    let userName = ""
+    try {
+      const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
+      })
+      if (userRes.ok) {
+        const userInfo = await userRes.json()
+        userName = userInfo.given_name || userInfo.name || ""
+      }
+    } catch {
+      // Non-critical, continue without name
+    }
+
     const response = NextResponse.redirect(new URL("/", origin))
+
+    if (userName) {
+      response.cookies.set("google_user_name", userName, {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 365,
+        path: "/",
+      })
+    }
 
     response.cookies.set("google_access_token", tokens.access_token, {
       httpOnly: true,
