@@ -1,11 +1,28 @@
 "use client"
 
-import { LogIn } from "lucide-react"
+import { LogIn, Copy, Check } from "lucide-react"
+import { useEffect, useState } from "react"
 
 export function LoginScreen() {
+  const [redirectUri, setRedirectUri] = useState<string>("")
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    fetch("/api/auth/redirect-uri")
+      .then((res) => res.json())
+      .then((data) => setRedirectUri(data.redirectUri))
+      .catch(() => setRedirectUri(window.location.origin + "/api/auth/callback"))
+  }, [])
+
+  function handleCopy() {
+    navigator.clipboard.writeText(redirectUri)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
-      <div className="flex max-w-md flex-col items-center gap-8 rounded-3xl bg-nest-card p-10 text-center backdrop-blur-xl">
+      <div className="flex max-w-lg flex-col items-center gap-8 rounded-3xl bg-nest-card p-10 text-center backdrop-blur-xl">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-nest-accent/20">
           <svg className="h-10 w-10 text-nest-accent" viewBox="0 0 48 48" fill="none">
             <path
@@ -37,6 +54,30 @@ export function LoginScreen() {
           <LogIn className="h-4 w-4" />
           Sign in with Google
         </a>
+
+        {redirectUri && (
+          <div className="flex w-full flex-col gap-2 rounded-2xl bg-nest-card-inner p-4">
+            <p className="text-xs font-medium text-nest-text-secondary">
+              Add this as an Authorized Redirect URI in your Google Cloud Console:
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 overflow-hidden text-ellipsis rounded-lg bg-[rgba(0,0,0,0.3)] px-3 py-2 text-left text-xs text-nest-accent">
+                {redirectUri}
+              </code>
+              <button
+                onClick={handleCopy}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,255,255,0.1)] text-nest-text-secondary transition-colors hover:bg-[rgba(255,255,255,0.15)]"
+                aria-label="Copy redirect URI"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-[#34A853]" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+          </div>
+        )}
 
         <p className="text-xs text-nest-text-muted">
           Requires access to Google Calendar, Tasks, and Photos

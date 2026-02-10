@@ -5,6 +5,7 @@ export async function GET(request: NextRequest) {
   try {
     const origin = request.nextUrl.origin
     const redirectUri = `${origin}/api/auth/callback`
+    console.log("[v0] OAuth redirect URI being sent to Google:", redirectUri)
     const authUrl = getGoogleAuthUrl(redirectUri)
     return NextResponse.redirect(authUrl)
   } catch (error) {
