@@ -1,35 +1,35 @@
 import { NextResponse } from "next/server"
 
-// Curated landscape photo collections mapped to time of day
-// Using free Unsplash source URLs (no API key required)
-const LANDSCAPE_QUERIES: Record<string, string[]> = {
+// Curated landscape photos from Unsplash CDN (direct image links, no API key)
+// These are real Unsplash photo IDs with direct CDN URLs that work without auth
+const LANDSCAPE_IMAGES: Record<string, string[]> = {
   morning: [
-    "sunrise,landscape,golden+hour",
-    "sunrise,mountains",
-    "morning,fog,nature",
-    "dawn,sky,landscape",
-    "sunrise,lake,calm",
+    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&h=1080&fit=crop", // golden sunrise field
+    "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1920&h=1080&fit=crop", // sunrise over trees
+    "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=1920&h=1080&fit=crop", // morning mist mountains
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1920&h=1080&fit=crop", // sunrise lake reflection
+    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1920&h=1080&fit=crop", // morning valley
   ],
   afternoon: [
-    "sunny,landscape,blue+sky",
-    "afternoon,meadow,nature",
-    "sunny,countryside",
-    "blue+sky,mountains,landscape",
-    "summer,landscape,field",
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&h=1080&fit=crop", // sunny forest
+    "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1920&h=1080&fit=crop", // green meadow blue sky
+    "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&h=1080&fit=crop", // sunny mountain valley
+    "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=1920&h=1080&fit=crop", // waterfall bridge
+    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&h=1080&fit=crop", // foggy green hills
   ],
   evening: [
-    "sunset,landscape,golden",
-    "sunset,ocean,horizon",
-    "dusk,sky,landscape",
-    "golden+hour,mountains",
-    "sunset,clouds,dramatic",
+    "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=1920&h=1080&fit=crop", // dramatic sunset clouds
+    "https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=1920&h=1080&fit=crop", // sunset ocean
+    "https://images.unsplash.com/photo-1494548162494-384bba4ab999?w=1920&h=1080&fit=crop", // sunset mountain silhouette
+    "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=1920&h=1080&fit=crop", // golden hour lake
+    "https://images.unsplash.com/photo-1485470733090-0aae1788d668?w=1920&h=1080&fit=crop", // warm sunset plains
   ],
   night: [
-    "night,stars,sky",
-    "city,lights,night",
-    "milky+way,stars,sky",
-    "night,landscape,moon",
-    "starry,night,mountains",
+    "https://images.unsplash.com/photo-1475274047050-1d0c55b91014?w=1920&h=1080&fit=crop", // starry night sky
+    "https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=1920&h=1080&fit=crop", // milky way mountains
+    "https://images.unsplash.com/photo-1532978379173-523e16f371f2?w=1920&h=1080&fit=crop", // city lights night
+    "https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=1920&h=1080&fit=crop", // night stars
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&h=1080&fit=crop", // snowy mountain stars
   ],
 }
 
@@ -44,32 +44,13 @@ export async function GET() {
   const now = new Date()
   const hour = now.getHours()
   const timeOfDay = getTimeOfDay(hour)
-  const queries = LANDSCAPE_QUERIES[timeOfDay]
+  const images = LANDSCAPE_IMAGES[timeOfDay]
 
-  // Pick a random query from the set for variety
-  const query = queries[Math.floor(Math.random() * queries.length)]
+  // Pick a random image for variety
+  const url = images[Math.floor(Math.random() * images.length)]
 
-  // Use Unsplash source for free landscape images at high res
-  // The sig parameter adds cache-busting for variety
-  const sig = `${now.getDate()}-${now.getHours()}-${Math.floor(Math.random() * 5)}`
-  const imageUrl = `https://source.unsplash.com/1920x1080/?${query}&sig=${sig}`
-
-  // Fetch the redirect to get the final image URL
-  try {
-    const res = await fetch(imageUrl, { redirect: "follow" })
-    const finalUrl = res.url
-
-    return NextResponse.json({
-      url: finalUrl,
-      timeOfDay,
-      query,
-    })
-  } catch {
-    // Fallback: return the Unsplash source URL directly
-    return NextResponse.json({
-      url: imageUrl,
-      timeOfDay,
-      query,
-    })
-  }
+  return NextResponse.json({
+    url,
+    timeOfDay,
+  })
 }

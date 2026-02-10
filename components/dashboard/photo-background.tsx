@@ -25,15 +25,20 @@ export function PhotoBackground() {
       try {
         const res = await fetch("/api/background")
         const data = await res.json()
+        console.log("[v0] Background API response:", JSON.stringify(data))
         if (data.url) {
-          // Preload the image
           const img = new window.Image()
-          img.crossOrigin = "anonymous"
-          img.onload = () => setLandscapeUrl(data.url)
+          img.onload = () => {
+            console.log("[v0] Landscape image loaded:", data.url.substring(0, 80))
+            setLandscapeUrl(data.url)
+          }
+          img.onerror = () => {
+            console.log("[v0] Landscape image failed:", data.url.substring(0, 80))
+          }
           img.src = data.url
         }
-      } catch {
-        // Silently fail, fallback gradient will show
+      } catch (err) {
+        console.log("[v0] Background fetch error:", err)
       }
     }
 
