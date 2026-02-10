@@ -117,11 +117,11 @@ function DayEventsModal({
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-nest-card p-6 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl duration-200"
+        className="relative flex max-h-[80vh] w-full max-w-md animate-in fade-in zoom-in-95 flex-col rounded-2xl bg-nest-card shadow-2xl ring-1 ring-white/10 backdrop-blur-xl duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-4 flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between px-6 pt-6 pb-4">
           <div className="flex flex-col">
             <span className="text-sm font-medium uppercase tracking-wider text-nest-text-muted">
               {getDayLabel(day)}
@@ -139,39 +139,41 @@ function DayEventsModal({
           </button>
         </div>
 
-        {/* Events list */}
+        {/* Events list — scrollable */}
         {events.length === 0 ? (
-          <p className="py-6 text-center text-base text-nest-text-muted">
+          <p className="px-6 pb-6 py-6 text-center text-base text-nest-text-muted">
             No events this day
           </p>
         ) : (
-          <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto scrollbar-hide">
-            {events.map((event) => (
-              <div
-                key={event.id}
-                className="flex items-start gap-3 rounded-xl bg-nest-card-inner px-4 py-3"
-              >
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+            <div className="flex flex-col gap-2">
+              {events.map((event) => (
                 <div
-                  className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${getEventColor(event)}`}
-                  style={getEventColorStyle(event)}
-                />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-base font-medium text-nest-text-primary">
-                    {event.summary}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-sm text-nest-text-muted">
-                    <Clock className="h-3.5 w-3.5" />
-                    {formatEventTime(event)}
-                  </span>
-                  {event.location && (
-                    <span className="mt-0.5 flex items-center gap-1.5 text-sm text-nest-text-muted">
-                      <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-                      <span className="truncate">{event.location}</span>
+                  key={event.id}
+                  className="flex items-start gap-3 rounded-xl bg-nest-card-inner px-4 py-3"
+                >
+                  <div
+                    className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${getEventColor(event)}`}
+                    style={getEventColorStyle(event)}
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-base font-medium text-nest-text-primary">
+                      {event.summary}
                     </span>
-                  )}
+                    <span className="flex items-center gap-1.5 text-sm text-nest-text-muted">
+                      <Clock className="h-3.5 w-3.5" />
+                      {formatEventTime(event)}
+                    </span>
+                    {event.location && (
+                      <span className="mt-0.5 flex items-center gap-1.5 text-sm text-nest-text-muted">
+                        <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                        <span className="truncate">{event.location}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
