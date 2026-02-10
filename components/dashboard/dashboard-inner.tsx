@@ -20,12 +20,12 @@ export function DashboardInner({ onLogout, isLoggingOut }: DashboardInnerProps) 
   const { openSettings } = useSettings()
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative h-screen overflow-hidden">
       <PhotoBackground />
 
-      <main className="relative z-10 flex min-h-screen flex-col justify-between p-6 lg:p-10">
+      <main className="relative z-10 flex h-screen flex-col p-4 lg:p-6">
         {/* Top section: Clock + Weather */}
-        <header className="flex items-start justify-between">
+        <header className="flex shrink-0 items-start justify-between">
           <ClockCard />
           <div className="flex items-center gap-3">
             <WeatherCard />
@@ -47,13 +47,24 @@ export function DashboardInner({ onLogout, isLoggingOut }: DashboardInnerProps) 
           </div>
         </header>
 
-        {/* Bottom section: Cards */}
-        <div className="mt-auto flex flex-col gap-4">
-          <MonthCalendarCard />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <CalendarCard />
-            <TasksCard />
-            <PhotoCard />
+        {/* Bottom section: Cards -- fills remaining space */}
+        <div className="mt-auto flex min-h-0 flex-1 flex-col gap-3 pt-3">
+          {/* Month calendar takes available top portion */}
+          <div className="min-h-0 shrink overflow-hidden">
+            <MonthCalendarCard />
+          </div>
+
+          {/* Bottom row of cards */}
+          <div className="grid min-h-0 shrink-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <div className="max-h-[35vh] overflow-y-auto rounded-2xl scrollbar-hide">
+              <CalendarCard />
+            </div>
+            <div className="max-h-[35vh] overflow-y-auto rounded-2xl scrollbar-hide">
+              <TasksCard />
+            </div>
+            <div className="max-h-[35vh] overflow-hidden rounded-2xl">
+              <PhotoCard />
+            </div>
           </div>
         </div>
       </main>

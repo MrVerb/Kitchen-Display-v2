@@ -28,16 +28,16 @@ export function ClockCard() {
   const greeting = getGreeting(now.getHours())
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <p className="text-xl font-light text-nest-text-secondary lg:text-2xl">
+    <div className="flex flex-col items-start gap-1">
+      <p className="text-lg font-light text-nest-text-secondary lg:text-xl">
         {greeting}
         {name ? `, ${name}` : ""}
       </p>
-      <time className="text-8xl font-light tracking-tight text-nest-text-primary tabular-nums lg:text-9xl">
+      <time className="text-6xl font-light tracking-tight text-nest-text-primary tabular-nums lg:text-7xl">
         {format(now, "h:mm")}
       </time>
       <div className="flex items-center gap-3">
-        <span className="text-xl font-light text-nest-text-secondary lg:text-2xl">
+        <span className="text-lg font-light text-nest-text-secondary lg:text-xl">
           {format(now, "EEEE, MMMM d")}
         </span>
       </div>

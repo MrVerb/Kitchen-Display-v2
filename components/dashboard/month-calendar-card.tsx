@@ -85,7 +85,7 @@ export function MonthCalendarCard() {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl bg-nest-card p-6 backdrop-blur-xl">
+    <div className="flex h-full flex-col gap-2 rounded-2xl bg-nest-card p-4 backdrop-blur-xl">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export function MonthCalendarCard() {
             {WEEKDAYS.map((day) => (
               <div
                 key={day}
-                className="py-2 text-center text-sm font-medium uppercase tracking-wide text-nest-text-muted"
+                className="py-1 text-center text-xs font-medium uppercase tracking-wide text-nest-text-muted"
               >
                 {day}
               </div>
@@ -143,7 +143,7 @@ export function MonthCalendarCard() {
               return (
                 <div
                   key={day.toISOString()}
-                  className={`relative flex min-h-[72px] flex-col rounded-xl p-2 transition-colors ${
+                  className={`relative flex min-h-0 flex-col rounded-lg p-1.5 transition-colors ${
                     today
                       ? "bg-nest-accent/15 ring-1 ring-nest-accent/40"
                       : inMonth
@@ -163,8 +163,8 @@ export function MonthCalendarCard() {
                     {format(day, "d")}
                   </span>
                   {dayEvents.length > 0 && (
-                    <div className="mt-1 flex flex-col gap-0.5">
-                      {dayEvents.slice(0, 3).map((event) => (
+                    <div className="mt-0.5 flex flex-col gap-px">
+                      {dayEvents.slice(0, 2).map((event) => (
                         <div
                           key={event.id}
                           className="flex items-center gap-1 overflow-hidden"
@@ -178,9 +178,9 @@ export function MonthCalendarCard() {
                           </span>
                         </div>
                       ))}
-                      {dayEvents.length > 3 && (
+                      {dayEvents.length > 2 && (
                         <span className="text-xs text-nest-text-muted">
-                          +{dayEvents.length - 3} more
+                          +{dayEvents.length - 2}
                         </span>
                       )}
                     </div>
