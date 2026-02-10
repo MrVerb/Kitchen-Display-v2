@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useCallback } from "react"
 
 import { useCalendarEvents } from "@/hooks/use-google-data"
 import {
@@ -12,10 +12,11 @@ import {
   eachDayOfInterval,
   isSameMonth,
   isToday,
+  isTomorrow,
   parseISO,
   isSameDay,
 } from "date-fns"
-import { CalendarDays, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { CalendarDays, ChevronLeft, ChevronRight, Loader2, X, MapPin, Clock } from "lucide-react"
 import { useState } from "react"
 import type { CalendarEvent } from "@/lib/types"
 
@@ -59,11 +60,132 @@ function getEventsForDay(events: CalendarEvent[], day: Date) {
   })
 }
 
+function formatEventTime(event: CalendarEvent) {
+  if (event.start.date) return "All day"
+  if (event.start.dateTime) {
+    const start = format(parseISO(event.start.dateTime), "h:mm a")
+    const end = event.end?.dateTime
+      ? format(parseISO(event.end.dateTime), "h:mm a")
+      : ""
+    return end ? `${start} - ${end}` : start
+  }
+  return ""
+}
+
+function getDayLabel(day: Date) {
+  if (isToday(day)) return "Today"
+  if (isTomorrow(day)) return "Tomorrow"
+  return format(day, "EEEE, MMMM d")
+}
+
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
+/* ------------------------------------------------------------------ */
+/*  Day Events Modal                                                   */
+/* ------------------------------------------------------------------ */
+function DayEventsModal({
+  day,
+  events,
+  onClose,
+}: {
+  day: Date
+  events: CalendarEvent[]
+  onClose: () => void
+}) {
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    },
+    [onClose]
+  )
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [handleKeyDown])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Events for ${format(day, "MMMM d, yyyy")}`}
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+
+      {/* Modal */}
+      <div
+        className="relative w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-nest-card p-6 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl duration-200"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex flex-col">
+            <span className="text-sm font-medium uppercase tracking-wider text-nest-text-muted">
+              {getDayLabel(day)}
+            </span>
+            <span className="text-lg font-semibold text-nest-text-primary">
+              {format(day, "MMMM d, yyyy")}
+            </span>
+          </div>
+          <button
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-nest-card-inner text-nest-text-secondary transition-colors hover:text-nest-text-primary"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Events list */}
+        {events.length === 0 ? (
+          <p className="py-6 text-center text-base text-nest-text-muted">
+            No events this day
+          </p>
+        ) : (
+          <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto scrollbar-hide">
+            {events.map((event) => (
+              <div
+                key={event.id}
+                className="flex items-start gap-3 rounded-xl bg-nest-card-inner px-4 py-3"
+              >
+                <div
+                  className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${getEventColor(event)}`}
+                  style={getEventColorStyle(event)}
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-base font-medium text-nest-text-primary">
+                    {event.summary}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-sm text-nest-text-muted">
+                    <Clock className="h-3.5 w-3.5" />
+                    {formatEventTime(event)}
+                  </span>
+                  {event.location && (
+                    <span className="mt-0.5 flex items-center gap-1.5 text-sm text-nest-text-muted">
+                      <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                      <span className="truncate">{event.location}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Month Calendar Card                                                */
+/* ------------------------------------------------------------------ */
 export function MonthCalendarCard() {
   const { data: events, isLoading } = useCalendarEvents()
   const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null)
   const showLoading = isLoading && !events
 
   const monthStart = startOfMonth(currentMonth)
@@ -142,17 +264,22 @@ export function MonthCalendarCard() {
               const dayEvents = getEventsForDay(events || [], day)
               const inMonth = isSameMonth(day, currentMonth)
               const today = isToday(day)
+              const hasEvents = dayEvents.length > 0
 
               return (
-                <div
+                <button
+                  type="button"
                   key={day.toISOString()}
-                  className={`relative flex min-h-0 flex-col overflow-hidden rounded-lg p-1.5 transition-colors ${
+                  onClick={() => inMonth && setSelectedDay(day)}
+                  className={`relative flex min-h-0 flex-col overflow-hidden rounded-lg p-1.5 text-left transition-colors ${
                     today
                       ? "bg-nest-accent/15 ring-1 ring-nest-accent/40"
                       : inMonth
                         ? "bg-nest-card-inner"
                         : "bg-transparent opacity-30"
-                  }`}
+                  } ${inMonth ? "cursor-pointer hover:ring-1 hover:ring-nest-accent/30" : "cursor-default"} ${hasEvents && inMonth ? "ring-1 ring-white/5" : ""}`}
+                  disabled={!inMonth}
+                  aria-label={`${format(day, "MMMM d")}${hasEvents ? `, ${dayEvents.length} event${dayEvents.length > 1 ? "s" : ""}` : ""}`}
                 >
                   <span
                     className={`shrink-0 text-sm font-medium leading-tight ${
@@ -188,11 +315,20 @@ export function MonthCalendarCard() {
                       )}
                     </div>
                   )}
-                </div>
+                </button>
               )
             })}
           </div>
         </div>
+      )}
+
+      {/* Day events modal */}
+      {selectedDay && (
+        <DayEventsModal
+          day={selectedDay}
+          events={getEventsForDay(events || [], selectedDay)}
+          onClose={() => setSelectedDay(null)}
+        />
       )}
     </div>
   )
