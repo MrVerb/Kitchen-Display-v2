@@ -43,7 +43,11 @@ function getEventColorStyle(event: CalendarEvent): React.CSSProperties | undefin
 function formatEventTime(event: CalendarEvent) {
   if (event.start.date) return "All day"
   if (event.start.dateTime) {
-    return format(parseISO(event.start.dateTime), "h:mm a")
+    const start = format(parseISO(event.start.dateTime), "h:mm a")
+    const end = event.end?.dateTime
+      ? format(parseISO(event.end.dateTime), "h:mm a")
+      : ""
+    return end ? `${start} - ${end}` : start
   }
   return ""
 }
