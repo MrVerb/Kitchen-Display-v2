@@ -7,6 +7,7 @@ import type { GoogleTask } from "@/lib/types"
 
 export function TasksCard() {
   const { data: tasks, isLoading, error } = useGoogleTasks()
+  const showLoading = isLoading && !tasks
 
   if (error?.message === "UNAUTHENTICATED") return null
 
@@ -19,7 +20,7 @@ export function TasksCard() {
         </h2>
       </div>
 
-      {isLoading ? (
+      {showLoading ? (
         <div className="flex items-center justify-center py-6">
           <Loader2 className="h-5 w-5 animate-spin text-nest-text-muted" />
         </div>

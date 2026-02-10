@@ -32,11 +32,8 @@ export function PhotoCard() {
     setIsCreatingSession(true)
     setSessionError(null)
     try {
-      console.log("[v0] Creating picker session...")
       const res = await fetch("/api/photos/session", { method: "POST" })
-      console.log("[v0] Session response status:", res.status)
       const session = await res.json()
-      console.log("[v0] Session response body:", JSON.stringify(session))
 
       if (session.error) {
         setSessionError(session.error)
@@ -46,20 +43,15 @@ export function PhotoCard() {
       if (session.pickerUri) {
         const url = session.pickerUri
         setPickerUrl(url)
-        // Try opening in new tab
         const opened = window.open(url, "_blank", "noopener")
-        console.log("[v0] window.open result:", opened)
         if (!opened) {
           // Popup was blocked, the link will be shown in the UI
-          console.log("[v0] Popup blocked, showing link in UI")
         }
-        // Start polling for results
         mutate()
       } else {
         setSessionError("No picker URI returned from Google")
       }
     } catch (error) {
-      console.error("[v0] Failed to create picker session:", error)
       setSessionError(error instanceof Error ? error.message : "Unknown error")
     } finally {
       setIsCreatingSession(false)
@@ -114,7 +106,7 @@ export function PhotoCard() {
         </div>
       )}
 
-      {isLoading ? (
+      {isLoading && !data ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-5 w-5 animate-spin text-nest-text-muted" />
         </div>

@@ -43,6 +43,7 @@ function getDayLabel(event: CalendarEvent) {
 
 export function CalendarCard() {
   const { data: events, isLoading, error } = useCalendarEvents()
+  const showLoading = isLoading && !events
 
   if (error?.message === "UNAUTHENTICATED") return null
 
@@ -55,7 +56,7 @@ export function CalendarCard() {
         </h2>
       </div>
 
-      {isLoading ? (
+      {showLoading ? (
         <div className="flex items-center justify-center py-6">
           <Loader2 className="h-5 w-5 animate-spin text-nest-text-muted" />
         </div>

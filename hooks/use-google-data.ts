@@ -23,21 +23,29 @@ export function useAuthStatus() {
   return useSWR<{ authenticated: boolean; hasRefreshToken: boolean }>(
     "/api/auth/status",
     fetcher,
-    { refreshInterval: 30000 }
+    {
+      refreshInterval: 30000,
+      revalidateOnFocus: false,
+      keepPreviousData: true,
+    }
   )
 }
 
 export function useCalendarEvents() {
   return useSWR<CalendarEvent[]>("/api/calendar", fetcher, {
-    refreshInterval: 60000, // Refresh every minute
+    refreshInterval: 60000,
     revalidateOnFocus: false,
+    keepPreviousData: true,
+    dedupingInterval: 10000,
   })
 }
 
 export function useGoogleTasks() {
   return useSWR<(GoogleTask & { listTitle: string })[]>("/api/tasks", fetcher, {
-    refreshInterval: 120000, // Refresh every 2 minutes
+    refreshInterval: 120000,
     revalidateOnFocus: false,
+    keepPreviousData: true,
+    dedupingInterval: 10000,
   })
 }
 
@@ -47,7 +55,9 @@ export function useGooglePhotos() {
     needsPicker?: boolean
     pickerPending?: boolean
   }>("/api/photos", fetcher, {
-    refreshInterval: 30000, // Poll every 30 seconds (for picker pending state)
+    refreshInterval: 30000,
     revalidateOnFocus: false,
+    keepPreviousData: true,
+    dedupingInterval: 10000,
   })
 }
