@@ -24,9 +24,10 @@ export function useAuthStatus() {
     "/api/auth/status",
     fetcher,
     {
-      refreshInterval: 30000,
+      refreshInterval: 300000, // Check every 5 minutes
       revalidateOnFocus: false,
       keepPreviousData: true,
+      dedupingInterval: 60000,
     }
   )
 }
