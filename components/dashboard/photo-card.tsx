@@ -25,19 +25,42 @@ export function PhotoCard() {
     return () => clearInterval(interval)
   }, [photos.length, advance])
 
+  const [pickerUrl, setPickerUrl] = useState<string | null>(null)
+  const [sessionError, setSessionError] = useState<string | null>(null)
+
   async function handlePickPhotos() {
     setIsCreatingSession(true)
+    setSessionError(null)
     try {
+      console.log("[v0] Creating picker session...")
       const res = await fetch("/api/photos/session", { method: "POST" })
+      console.log("[v0] Session response status:", res.status)
       const session = await res.json()
+      console.log("[v0] Session response body:", JSON.stringify(session))
+
+      if (session.error) {
+        setSessionError(session.error)
+        return
+      }
+
       if (session.pickerUri) {
-        // Append /autoclose so the picker tab closes when done
-        window.open(session.pickerUri + "/autoclose", "_blank", "noopener")
+        const url = session.pickerUri
+        setPickerUrl(url)
+        // Try opening in new tab
+        const opened = window.open(url, "_blank", "noopener")
+        console.log("[v0] window.open result:", opened)
+        if (!opened) {
+          // Popup was blocked, the link will be shown in the UI
+          console.log("[v0] Popup blocked, showing link in UI")
+        }
         // Start polling for results
         mutate()
+      } else {
+        setSessionError("No picker URI returned from Google")
       }
     } catch (error) {
-      console.error("Failed to create picker session:", error)
+      console.error("[v0] Failed to create picker session:", error)
+      setSessionError(error instanceof Error ? error.message : "Unknown error")
     } finally {
       setIsCreatingSession(false)
     }
@@ -68,6 +91,28 @@ export function PhotoCard() {
           Pick Photos
         </button>
       </div>
+
+      {sessionError && (
+        <div className="mx-5 rounded-xl bg-red-500/10 px-4 py-2 text-xs text-red-400">
+          {sessionError}
+        </div>
+      )}
+
+      {pickerUrl && (
+        <div className="mx-5 flex flex-col gap-2 rounded-xl bg-nest-card-inner px-4 py-3">
+          <p className="text-xs text-nest-text-secondary">
+            If the picker did not open, click the link below:
+          </p>
+          <a
+            href={pickerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-nest-accent underline break-all"
+          >
+            Open Google Photos Picker
+          </a>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
