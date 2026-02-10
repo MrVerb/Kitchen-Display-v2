@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getGoogleAuthUrl } from "@/lib/google-auth"
 
+function getPublicOrigin(request: NextRequest) {
+  const forwardedHost = request.headers.get("x-forwarded-host")
+  const forwardedProto = request.headers.get("x-forwarded-proto") || "https"
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`
+  }
+  return request.nextUrl.origin
+}
+
 export async function GET(request: NextRequest) {
   try {
-    const origin = request.nextUrl.origin
+    const origin = getPublicOrigin(request)
     const redirectUri = `${origin}/api/auth/callback`
     console.log("[v0] OAuth redirect URI being sent to Google:", redirectUri)
     const authUrl = getGoogleAuthUrl(redirectUri)
