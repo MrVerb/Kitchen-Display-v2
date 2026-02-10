@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getAccessToken, applyTokenCookies } from "@/lib/get-access-token"
 
 interface GoogleCalendarListEntry {
   id: string
@@ -20,13 +21,13 @@ interface GoogleCalendarEvent {
 }
 
 export async function GET(request: NextRequest) {
-  const accessToken = (await request.cookies).get("google_access_token")?.value
+  const tokenResult = await getAccessToken(request)
 
-  if (!accessToken) {
+  if (!tokenResult) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
   }
 
-  const headers = { Authorization: `Bearer ${accessToken}` }
+  const headers = { Authorization: `Bearer ${tokenResult.accessToken}` }
 
   try {
     // 1. Fetch all calendars the user has (owned + subscribed)
@@ -91,7 +92,8 @@ export async function GET(request: NextRequest) {
         return aDate.localeCompare(bDate)
       })
 
-    return NextResponse.json(allEvents)
+    const response = NextResponse.json(allEvents)
+    return applyTokenCookies(response, tokenResult)
   } catch (error) {
     console.error("Calendar fetch error:", error)
     return NextResponse.json(

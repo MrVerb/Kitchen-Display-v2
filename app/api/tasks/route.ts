@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getAccessToken, applyTokenCookies } from "@/lib/get-access-token"
 
 export async function GET(request: NextRequest) {
-  const accessToken = (await request.cookies).get("google_access_token")?.value
+  const tokenResult = await getAccessToken(request)
 
-  if (!accessToken) {
+  if (!tokenResult) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
   }
+
+  const accessToken = tokenResult.accessToken
 
   try {
     // First get task lists
@@ -52,7 +55,8 @@ export async function GET(request: NextRequest) {
       })
     )
 
-    return NextResponse.json(allTasks.flat())
+    const response = NextResponse.json(allTasks.flat())
+    return applyTokenCookies(response, tokenResult)
   } catch (error) {
     console.error("Tasks fetch error:", error)
     return NextResponse.json({ error: "Failed to fetch tasks" }, { status: 500 })
