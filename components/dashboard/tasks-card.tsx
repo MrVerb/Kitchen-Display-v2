@@ -16,7 +16,7 @@ export function TasksCard() {
       <div className="flex items-center gap-2">
         <CheckSquare className="h-6 w-6 text-nest-accent-secondary" />
         <h2 className="text-base font-medium uppercase tracking-wider text-nest-text-secondary">
-          Tasks
+          Reminders & To-Do's
         </h2>
       </div>
 

@@ -1,11 +1,19 @@
 import useSWR, { type SWRConfiguration } from "swr"
 import type { CalendarEvent, GoogleTask, GooglePhoto } from "@/lib/types"
 
-// Track if a token refresh is already in flight to avoid multiple concurrent refreshes
+// ---- Token refresh singleton ----
+// Deduplicates concurrent refresh attempts so only one network call is made.
 let refreshPromise: Promise<boolean> | null = null
+let lastRefreshAttempt = 0
+const REFRESH_COOLDOWN = 10000 // Don't attempt refresh more than once per 10s
 
 async function refreshToken(): Promise<boolean> {
+  const now = Date.now()
+  // Cooldown: if we just tried refreshing, don't hammer the endpoint
+  if (now - lastRefreshAttempt < REFRESH_COOLDOWN) return false
   if (refreshPromise) return refreshPromise
+
+  lastRefreshAttempt = now
   refreshPromise = fetch("/api/auth/refresh", { method: "POST" })
     .then((res) => res.ok)
     .finally(() => {
@@ -14,6 +22,7 @@ async function refreshToken(): Promise<boolean> {
   return refreshPromise
 }
 
+// ---- SWR fetcher with silent token refresh ----
 async function fetcher<T>(url: string): Promise<T> {
   const res = await fetch(url)
 
@@ -30,31 +39,42 @@ async function fetcher<T>(url: string): Promise<T> {
   return res.json()
 }
 
-// Shared SWR options: silent background refresh, never flash loading states
+// Simple fetcher for auth-status (no 401 handling needed)
+async function statusFetcher<T>(url: string): Promise<T> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Fetch failed: ${res.status}`)
+  return res.json()
+}
+
+// ---- Shared SWR options ----
 const silentRefreshOptions: SWRConfiguration = {
   revalidateOnFocus: false,
-  revalidateOnReconnect: true,
+  revalidateOnReconnect: false,
   keepPreviousData: true,
-  dedupingInterval: 10000,
-  errorRetryCount: 3,
-  errorRetryInterval: 5000,
+  dedupingInterval: 30000,
+  errorRetryCount: 2,
+  errorRetryInterval: 10000,
   onErrorRetry: (error, _key, _config, revalidate, { retryCount }) => {
-    // Don't retry on auth errors -- the fetcher already handled token refresh
+    // Never retry auth errors -- the fetcher already attempted one refresh
     if (error.message === "UNAUTHENTICATED") return
-    // Retry with exponential backoff, max 3 retries
-    if (retryCount >= 3) return
-    setTimeout(() => revalidate({ retryCount }), 5000 * (retryCount + 1))
+    if (retryCount >= 2) return
+    setTimeout(() => revalidate({ retryCount }), 10000 * (retryCount + 1))
   },
 }
+
+// ---- Hooks ----
 
 export function useAuthStatus() {
   return useSWR<{ authenticated: boolean; hasRefreshToken: boolean }>(
     "/api/auth/status",
-    fetcher,
+    statusFetcher,
     {
-      ...silentRefreshOptions,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      keepPreviousData: true,
       refreshInterval: 300000,
-      dedupingInterval: 60000,
+      dedupingInterval: 120000,
+      errorRetryCount: 1,
       compare: (a, b) => JSON.stringify(a) === JSON.stringify(b),
     }
   )
@@ -63,14 +83,16 @@ export function useAuthStatus() {
 export function useCalendarEvents() {
   return useSWR<CalendarEvent[]>("/api/calendar", fetcher, {
     ...silentRefreshOptions,
-    refreshInterval: 60000,
+    refreshInterval: 120000, // 2 min
+    compare: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
 }
 
 export function useGoogleTasks() {
   return useSWR<(GoogleTask & { listTitle: string })[]>("/api/tasks", fetcher, {
     ...silentRefreshOptions,
-    refreshInterval: 120000,
+    refreshInterval: 300000, // 5 min
+    compare: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
 }
 
@@ -81,7 +103,7 @@ export function useGooglePhotos() {
     pickerPending?: boolean
   }>("/api/photos", fetcher, {
     ...silentRefreshOptions,
-    refreshInterval: 300000, // 5 min – photo list rarely changes
+    refreshInterval: 600000, // 10 min – photo list rarely changes
     compare: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
 }

@@ -55,7 +55,7 @@ export function DashboardInner({ onLogout, isLoggingOut }: DashboardInnerProps) 
           </div>
 
           {/* Right column: Calendar on top, Tasks + Photos below -- equal height rows */}
-          <div className="grid min-h-0 grid-rows-2 gap-3">
+          <div className="grid min-h-0 gap-3" style={{ gridTemplateRows: "3fr 2fr" }}>
             {/* Month calendar */}
             <div className="min-h-0 overflow-hidden">
               <MonthCalendarCard />

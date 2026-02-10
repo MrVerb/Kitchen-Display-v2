@@ -21,7 +21,9 @@ export function ClockCard() {
 
   useEffect(() => {
     setName(getUserName())
-    const interval = setInterval(() => setNow(new Date()), 1000)
+    const interval = setInterval(() => {
+      setNow(new Date())
+    }, 1000)
     return () => clearInterval(interval)
   }, [])
 

@@ -4,7 +4,7 @@ import { useAuthStatus } from "@/hooks/use-google-data"
 import { SettingsProvider } from "@/contexts/settings-context"
 import { DashboardInner } from "./dashboard-inner"
 import { LoginScreen } from "./login-screen"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 
 export function KitchenDashboard() {
   const { data: authStatus, isLoading: authLoading, mutate } = useAuthStatus()
@@ -12,32 +12,41 @@ export function KitchenDashboard() {
   const [ready, setReady] = useState(false)
   const wasAuthed = useRef(false)
 
-  // Track if we've ever been authenticated to avoid unmounting
+  const isAuthenticated = authStatus?.authenticated === true
+
+  // Once authenticated, latch it — never go back to login unless explicitly logging out
   useEffect(() => {
-    if (authStatus?.authenticated) {
+    if (isAuthenticated) {
       wasAuthed.current = true
-      // Small delay to allow background image to start loading before fade-in
       const timer = setTimeout(() => setReady(true), 100)
       return () => clearTimeout(timer)
     }
-  }, [authStatus?.authenticated])
+  }, [isAuthenticated])
 
-  async function handleLogout() {
+  const handleLogout = useCallback(async () => {
     setIsLoggingOut(true)
     wasAuthed.current = false
     setReady(false)
-    await fetch("/api/auth/logout", { method: "POST" })
-    mutate()
-    setIsLoggingOut(false)
-  }
+    try {
+      await fetch("/api/auth/logout", { method: "POST" })
+    } finally {
+      mutate({ authenticated: false, hasRefreshToken: false }, false)
+      setIsLoggingOut(false)
+    }
+  }, [mutate])
 
-  // Show login only if we're sure user is NOT authenticated
-  // (not during loading, and never if we were previously authed)
-  if (!authLoading && !authStatus?.authenticated && !wasAuthed.current) {
+  // Show login only if:
+  // 1. Not currently loading auth status
+  // 2. Auth status explicitly says not authenticated
+  // 3. We have NEVER been authenticated in this session (wasAuthed ref)
+  // This prevents brief flickers during token refresh from unmounting the dashboard
+  const showLogin =
+    !authLoading && !isAuthenticated && !wasAuthed.current && !isLoggingOut
+
+  if (showLogin) {
     return <LoginScreen />
   }
 
-  // Keep dashboard mounted once authenticated (or while loading after auth)
   return (
     <SettingsProvider>
       <div
